@@ -1,0 +1,977 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Solver - AI Study Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Gradient Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #0a0a0a;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(168, 85, 247, 0.4);
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .blob-2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(34, 197, 94, 0.4);
+            bottom: -10%;
+            right: -10%;
+            animation-delay: 7s;
+        }
+
+        .blob-3 {
+            width: 350px;
+            height: 350px;
+            background: rgba(139, 92, 246, 0.3);
+            top: 50%;
+            left: 50%;
+            animation-delay: 14s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(100px, -100px) scale(1.1);
+            }
+            66% {
+                transform: translate(-100px, 100px) scale(0.9);
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+            transform: translateY(-5px);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #a855f7 0%, #8b5cf6 100%);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Input Styles */
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #a855f7;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #a855f7;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #a855f7, #22c55e);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* Radio Button Custom */
+        .radio-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(168, 85, 247, 0.5);
+        }
+
+        .radio-option.selected {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: #a855f7;
+        }
+
+        /* Hide default radio */
+        input[type="radio"] {
+            display: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(168, 85, 247, 0.5);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(168, 85, 247, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="min-h-screen p-4 md:p-8"></div>
+
+    <script>
+        // ==========================================
+        // GEMINI API CONFIGURATION
+        // ==========================================
+        const GEMINI_API_KEY = 'AIzaSyC1B3SSpFoI59L6KSrsSDlK-_9KiKVEKn8'; // Replace with your actual API key
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentScreen = 'splash';
+        let userProfile = null;
+        let currentMCQTest = null;
+        let currentMCQIndex = 0;
+        let mcqAnswers = [];
+
+        // ==========================================
+        // UTILITY FUNCTIONS
+        // ==========================================
+        function saveProfile(profile) {
+            localStorage.setItem('userProfile', JSON.stringify(profile));
+            userProfile = profile;
+        }
+
+        function loadProfile() {
+            const saved = localStorage.getItem('userProfile');
+            if (saved) {
+                userProfile = JSON.parse(saved);
+                return true;
+            }
+            return false;
+        }
+
+        async function callGeminiAPI(prompt, imageBase64 = null) {
+            try {
+                const parts = [];
+                
+                if (imageBase64) {
+                    parts.push({
+                        inline_data: {
+                            mime_type: "image/jpeg",
+                            data: imageBase64
+                        }
+                    });
+                }
+                
+                parts.push({ text: prompt });
+
+                const response = await fetch(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: parts
+                        }]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const data = await response.json();
+                return data.candidates[0].content.parts[0].text;
+            } catch (error) {
+                console.error('Gemini API Error:', error);
+                throw error;
+            }
+        }
+
+        function render(html) {
+            const app = document.getElementById('app');
+            app.innerHTML = html;
+            app.classList.add('fade-in');
+        }
+
+        // ==========================================
+        // SCREEN COMPONENTS
+        // ==========================================
+
+        // SPLASH SCREEN
+        function showSplashScreen() {
+            render(`
+                <div class="flex items-center justify-center min-h-screen">
+                    <div class="text-center fade-in">
+                        <div class="mb-8">
+                            <div class="text-8xl mb-4">🎓</div>
+                            <h1 class="text-5xl font-bold bg-gradient-to-r from-purple-400 to-green-400 bg-clip-text text-transparent">
+                                Homework Solver
+                            </h1>
+                            <p class="text-xl text-gray-400 mt-4">AI-Powered Study Companion</p>
+                        </div>
+                        <div class="spinner mx-auto"></div>
+                    </div>
+                </div>
+            `);
+
+            setTimeout(() => {
+                if (loadProfile()) {
+                    showDashboard();
+                } else {
+                    showProfileSetup();
+                }
+            }, 2000);
+        }
+
+        // PROFILE SETUP SCREEN
+        function showProfileSetup() {
+            currentScreen = 'profile';
+            render(`
+                <div class="max-w-md mx-auto mt-20 fade-in">
+                    <div class="glass-card">
+                        <h2 class="text-3xl font-bold mb-6 text-center bg-gradient-to-r from-purple-400 to-green-400 bg-clip-text text-transparent">
+                            Create Your Profile
+                        </h2>
+                        <form id="profileForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Your Name</label>
+                                <input type="text" id="userName" placeholder="Enter your name" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Class</label>
+                                <select id="userClass" required>
+                                    <option value="">Select Class</option>
+                                    ${[5,6,7,8,9,10,11,12].map(c => `<option value="${c}">Class ${c}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Board</label>
+                                <select id="userBoard" required>
+                                    <option value="">Select Board</option>
+                                    <option value="CBSE">CBSE</option>
+                                    <option value="ICSE">ICSE</option>
+                                    <option value="CHSE Odisha">CHSE Odisha</option>
+                                    <option value="BSE Odisha">BSE Odisha</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-primary w-full mt-6">
+                                Get Started 🚀
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `);
+
+            document.getElementById('profileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const profile = {
+                    name: document.getElementById('userName').value,
+                    class: document.getElementById('userClass').value,
+                    board: document.getElementById('userBoard').value
+                };
+                saveProfile(profile);
+                showDashboard();
+            });
+        }
+
+        // DASHBOARD
+        function showDashboard() {
+            currentScreen = 'dashboard';
+            render(`
+                <div class="max-w-6xl mx-auto fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-4xl font-bold mb-2">Welcome back, ${userProfile.name}! 👋</h1>
+                        <p class="text-gray-400">Class ${userProfile.class} • ${userProfile.board}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card cursor-pointer" onclick="showHomeworkSolver()">
+                            <div class="text-5xl mb-4">📝</div>
+                            <h3 class="text-2xl font-bold mb-2">Solve Homework</h3>
+                            <p class="text-gray-400">Get step-by-step solutions for your questions</p>
+                        </div>
+
+                        <div class="glass-card cursor-pointer" onclick="showMCQGenerator()">
+                            <div class="text-5xl mb-4">📊</div>
+                            <h3 class="text-2xl font-bold mb-2">MCQ Test Generator</h3>
+                            <p class="text-gray-400">Practice with AI-generated MCQ tests</p>
+                        </div>
+
+                        <div class="glass-card cursor-pointer" onclick="showProgress()">
+                            <div class="text-5xl mb-4">📈</div>
+                            <h3 class="text-2xl font-bold mb-2">My Progress</h3>
+                            <p class="text-gray-400">Track your learning journey</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button onclick="showProfileSetup()" class="btn-secondary">
+                            Edit Profile
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // HOMEWORK SOLVER
+        function showHomeworkSolver() {
+            currentScreen = 'homework';
+            render(`
+                <div class="max-w-4xl mx-auto fade-in">
+                    <button onclick="showDashboard()" class="btn-secondary mb-6">
+                        ← Back to Dashboard
+                    </button>
+
+                    <div class="glass-card">
+                        <h2 class="text-3xl font-bold mb-6">📝 Solve Your Homework</h2>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Type your question</label>
+                                <textarea id="questionText" placeholder="Enter your homework question here..."></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Or upload an image</label>
+                                <input type="file" id="questionImage" accept="image/*" class="block">
+                                <div id="imagePreview" class="mt-4 hidden">
+                                    <img id="previewImg" class="max-w-full rounded-lg" style="max-height: 300px;">
+                                </div>
+                            </div>
+
+                            <button onclick="solveHomework()" class="btn-primary w-full">
+                                Get Solution ✨
+                            </button>
+                        </div>
+
+                        <div id="solutionArea" class="mt-6 hidden">
+                            <div class="bg-black bg-opacity-30 rounded-lg p-6">
+                                <h3 class="text-xl font-bold mb-4 text-green-400">📚 Solution:</h3>
+                                <div id="solutionText" class="text-gray-200 whitespace-pre-wrap"></div>
+                            </div>
+                        </div>
+
+                        <div id="loadingArea" class="mt-6 hidden text-center">
+                            <div class="spinner mx-auto"></div>
+                            <p class="mt-4 text-gray-400">Solving your question...</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            document.getElementById('questionImage').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        document.getElementById('previewImg').src = event.target.result;
+                        document.getElementById('imagePreview').classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        async function solveHomework() {
+            const questionText = document.getElementById('questionText').value.trim();
+            const imageFile = document.getElementById('questionImage').files[0];
+
+            if (!questionText && !imageFile) {
+                alert('Please enter a question or upload an image!');
+                return;
+            }
+
+            document.getElementById('loadingArea').classList.remove('hidden');
+            document.getElementById('solutionArea').classList.add('hidden');
+
+            try {
+                let imageBase64 = null;
+                
+                if (imageFile) {
+                    const reader = new FileReader();
+                    imageBase64 = await new Promise((resolve) => {
+                        reader.onload = (e) => {
+                            const base64 = e.target.result.split(',')[1];
+                            resolve(base64);
+                        };
+                        reader.readAsDataURL(imageFile);
+                    });
+                }
+
+                const prompt = `You are a helpful tutor for a Class ${userProfile.class} student studying under ${userProfile.board} board.
+
+${questionText ? `Question: ${questionText}` : 'The student has uploaded an image of their homework question. Please identify and solve it.'}
+
+Please provide:
+1. A clear understanding of the question
+2. Step-by-step solution explained in simple terms
+3. Final answer
+
+Make it educational and easy to understand for a student.`;
+
+                const solution = await callGeminiAPI(prompt, imageBase64);
+
+                document.getElementById('loadingArea').classList.add('hidden');
+                document.getElementById('solutionArea').classList.remove('hidden');
+                document.getElementById('solutionText').textContent = solution;
+
+            } catch (error) {
+                document.getElementById('loadingArea').classList.add('hidden');
+                alert('Error: Could not solve the question. Please check your API key and try again.');
+            }
+        }
+
+        // MCQ GENERATOR
+        function showMCQGenerator() {
+            currentScreen = 'mcqGenerator';
+            render(`
+                <div class="max-w-2xl mx-auto fade-in">
+                    <button onclick="showDashboard()" class="btn-secondary mb-6">
+                        ← Back to Dashboard
+                    </button>
+
+                    <div class="glass-card">
+                        <h2 class="text-3xl font-bold mb-6">📊 MCQ Test Generator</h2>
+
+                        <form id="mcqForm" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Subject</label>
+                                <input type="text" id="mcqSubject" placeholder="e.g., Mathematics, Science, English" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Chapter/Topic</label>
+                                <input type="text" id="mcqChapter" placeholder="e.g., Algebra, Photosynthesis" required>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Number of Questions</label>
+                                <select id="mcqCount" required>
+                                    <option value="5">5 Questions</option>
+                                    <option value="10">10 Questions</option>
+                                    <option value="20">20 Questions</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Difficulty Level</label>
+                                <select id="mcqDifficulty" required>
+                                    <option value="Easy">Easy</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Exam">Exam Level</option>
+                                </select>
+                            </div>
+
+                            <button type="submit" class="btn-primary w-full">
+                                Generate Test 🎯
+                            </button>
+                        </form>
+
+                        <div id="generatingArea" class="mt-6 hidden text-center">
+                            <div class="spinner mx-auto"></div>
+                            <p class="mt-4 text-gray-400">Generating your test...</p>
+                        </div>
+                    </div>
+                </div>
+            `);
+
+            document.getElementById('mcqForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await generateMCQTest();
+            });
+        }
+
+        async function generateMCQTest() {
+            const subject = document.getElementById('mcqSubject').value;
+            const chapter = document.getElementById('mcqChapter').value;
+            const count = document.getElementById('mcqCount').value;
+            const difficulty = document.getElementById('mcqDifficulty').value;
+
+            document.getElementById('generatingArea').classList.remove('hidden');
+
+            try {
+                const prompt = `Generate ${count} multiple choice questions for a Class ${userProfile.class} student studying ${userProfile.board} board.
+
+Subject: ${subject}
+Chapter/Topic: ${chapter}
+Difficulty: ${difficulty}
+
+Format each question EXACTLY as follows:
+Q1. [Question text]
+A) [Option A]
+B) [Option B]
+C) [Option C]
+D) [Option D]
+CORRECT: [A/B/C/D]
+EXPLANATION: [Brief explanation of why this is correct]
+
+Generate all ${count} questions in this exact format.`;
+
+                const response = await callGeminiAPI(prompt);
+                
+                // Parse the response
+                const questions = parseGeminiMCQResponse(response);
+                
+                if (questions.length === 0) {
+                    throw new Error('Failed to parse questions');
+                }
+
+                currentMCQTest = {
+                    subject,
+                    chapter,
+                    difficulty,
+                    questions
+                };
+                currentMCQIndex = 0;
+                mcqAnswers = new Array(questions.length).fill(null);
+
+                showMCQTest();
+
+            } catch (error) {
+                document.getElementById('generatingArea').classList.add('hidden');
+                alert('Error generating test. Please try again.');
+            }
+        }
+
+        function parseGeminiMCQResponse(response) {
+            const questions = [];
+            const questionBlocks = response.split(/Q\d+\./g).filter(block => block.trim());
+
+            questionBlocks.forEach(block => {
+                const lines = block.trim().split('\n').filter(l => l.trim());
+                
+                if (lines.length < 6) return;
+
+                const questionText = lines[0].trim();
+                const options = [];
+                let correct = null;
+                let explanation = '';
+
+                for (let i = 1; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (line.match(/^[A-D]\)/)) {
+                        options.push(line.substring(3).trim());
+                    } else if (line.startsWith('CORRECT:')) {
+                        correct = line.split(':')[1].trim().charAt(0);
+                    } else if (line.startsWith('EXPLANATION:')) {
+                        explanation = line.substring(12).trim();
+                    }
+                }
+
+                if (questionText && options.length === 4 && correct) {
+                    questions.push({
+                        question: questionText,
+                        options,
+                        correct: correct.charCodeAt(0) - 65, // Convert A/B/C/D to 0/1/2/3
+                        explanation
+                    });
+                }
+            });
+
+            return questions;
+        }
+
+        // MCQ TEST SCREEN
+        function showMCQTest() {
+            currentScreen = 'mcqTest';
+            const question = currentMCQTest.questions[currentMCQIndex];
+            const progress = ((currentMCQIndex + 1) / currentMCQTest.questions.length) * 100;
+
+            render(`
+                <div class="max-w-3xl mx-auto fade-in">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm text-gray-400">Question ${currentMCQIndex + 1} of ${currentMCQTest.questions.length}</span>
+                            <span class="text-sm text-gray-400">${currentMCQTest.subject} • ${currentMCQTest.difficulty}</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <h3 class="text-2xl font-bold mb-6">${question.question}</h3>
+
+                        <div class="space-y-3" id="optionsContainer">
+                            ${question.options.map((opt, idx) => `
+                                <div class="radio-option ${mcqAnswers[currentMCQIndex] === idx ? 'selected' : ''}" 
+                                     onclick="selectOption(${idx})">
+                                    <input type="radio" name="answer" value="${idx}" ${mcqAnswers[currentMCQIndex] === idx ? 'checked' : ''}>
+                                    <span class="font-medium">${String.fromCharCode(65 + idx)})</span> ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="flex gap-4 mt-8">
+                            ${currentMCQIndex > 0 ? `
+                                <button onclick="previousQuestion()" class="btn-secondary flex-1">
+                                    ← Previous
+                                </button>
+                            ` : ''}
+                            
+                            ${currentMCQIndex < currentMCQTest.questions.length - 1 ? `
+                                <button onclick="nextQuestion()" class="btn-primary flex-1">
+                                    Next →
+                                </button>
+                            ` : `
+                                <button onclick="submitMCQTest()" class="btn-primary flex-1">
+                                    Submit Test ✓
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        function selectOption(index) {
+            mcqAnswers[currentMCQIndex] = index;
+            const options = document.querySelectorAll('.radio-option');
+            options.forEach((opt, idx) => {
+                if (idx === index) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        function nextQuestion() {
+            if (currentMCQIndex < currentMCQTest.questions.length - 1) {
+                currentMCQIndex++;
+                showMCQTest();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentMCQIndex > 0) {
+                currentMCQIndex--;
+                showMCQTest();
+            }
+        }
+
+        function submitMCQTest() {
+            const unanswered = mcqAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (!confirm(`You have ${unanswered} unanswered questions. Submit anyway?`)) {
+                    return;
+                }
+            }
+            showMCQResults();
+        }
+
+        // MCQ RESULTS SCREEN
+        function showMCQResults() {
+            currentScreen = 'mcqResults';
+            
+            let correct = 0;
+            const results = currentMCQTest.questions.map((q, idx) => {
+                const isCorrect = mcqAnswers[idx] === q.correct;
+                if (isCorrect) correct++;
+                return {
+                    question: q,
+                    userAnswer: mcqAnswers[idx],
+                    isCorrect
+                };
+            });
+
+            const total = currentMCQTest.questions.length;
+            const percentage = Math.round((correct / total) * 100);
+
+            render(`
+                <div class="max-w-4xl mx-auto fade-in">
+                    <div class="glass-card mb-6">
+                        <h2 class="text-3xl font-bold mb-6 text-center">🎉 Test Complete!</h2>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-purple-400">${correct}/${total}</div>
+                                <div class="text-sm text-gray-400 mt-2">Correct Answers</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-green-400">${percentage}%</div>
+                                <div class="text-sm text-gray-400 mt-2">Accuracy</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-red-400">${total - correct}</div>
+                                <div class="text-sm text-gray-400 mt-2">Wrong Answers</div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button onclick="showDashboard()" class="btn-primary mr-4">
+                                Back to Dashboard
+                            </button>
+                            <button onclick="showMCQGenerator()" class="btn-secondary">
+                                New Test
+                            </button>
+                           
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-bold">Detailed Results:</h3>
+                        ${results.map((result, idx) => `
+                            <div class="glass-card ${result.isCorrect ? 'border-green-500' : 'border-red-500'} border-2">
+                                <div class="flex items-start gap-4">
+                                    <div class="text-3xl">
+                                        ${result.isCorrect ? '✅' : '❌'}
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-lg mb-3">Q${idx + 1}. ${result.question.question}</h4>
+                                        
+                                        <div class="space-y-2 mb-4">
+                                            ${result.question.options.map((opt, optIdx) => `
+                                                <div class="p-2 rounded ${
+                                                    optIdx === result.question.correct ? 'bg-green-500 bg-opacity-20' : 
+                                                    optIdx === result.userAnswer && !result.isCorrect ? 'bg-red-500 bg-opacity-20' : 
+                                                    'bg-gray-500 bg-opacity-10'
+                                                }">
+                                                    <span class="font-medium">${String.fromCharCode(65 + optIdx)})</span> ${opt}
+                                                    ${optIdx === result.question.correct ? ' ✓ (Correct)' : ''}
+                                                    ${optIdx === result.userAnswer && !result.isCorrect ? ' (Your answer)' : ''}
+                                                </div>
+                                            `).join('')}
+                                        </div>
+
+                                        ${!result.isCorrect ? `
+                                            <div class="bg-blue-500 bg-opacity-10 p-4 rounded-lg border border-blue-500 border-opacity-30">
+                                                <div class="font-semibold text-blue-400 mb-2">💡 Explanation:</div>
+                                                <div class="text-gray-300">${result.question.explanation || 'The correct answer is ' + String.fromCharCode(65 + result.question.correct)}</div>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="mt-8 text-center">
+                        <button onclick="showDashboard()" class="btn-primary mr-4">
+                            Back to Dashboard
+                        </button>
+                        <button onclick="showMCQGenerator()" class="btn-secondary">
+                            Generate New Test
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        // PROGRESS SCREEN
+        function showProgress() {
+            currentScreen = 'progress';
+            render(`
+                <div class="max-w-4xl mx-auto fade-in">
+                    <button onclick="showDashboard()" class="btn-secondary mb-6">
+                        ← Back to Dashboard
+                    </button>
+
+                    <div class="glass-card">
+                        <h2 class="text-3xl font-bold mb-6">📈 My Progress</h2>
+                        
+                        <div class="text-center py-12">
+                            <div class="text-6xl mb-4">🚀</div>
+                            <h3 class="text-2xl font-bold mb-4">Keep Learning!</h3>
+                            <p class="text-gray-400 mb-8">
+                                Your learning progress will be tracked here as you solve more homework and take tests.
+                            </p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                                <div class="glass-card">
+                                    <div class="text-4xl mb-2">📝</div>
+                                    <div class="text-3xl font-bold text-purple-400">0</div>
+                                    <div class="text-sm text-gray-400 mt-2">Questions Solved</div>
+                                </div>
+                                <div class="glass-card">
+                                    <div class="text-4xl mb-2">📊</div>
+                                    <div class="text-3xl font-bold text-green-400">0</div>
+                                    <div class="text-sm text-gray-400 mt-2">Tests Taken</div>
+                                </div>
+                                <div class="glass-card">
+                                    <div class="text-4xl mb-2">⭐</div>
+                                    <div class="text-3xl font-bold text-yellow-400">0%</div>
+                                    <div class="text-sm text-gray-400 mt-2">Average Score</div>
+                                </div>
+                            </div>
+
+                            <div class="mt-8">
+                                <button onclick="showHomeworkSolver()" class="btn-primary mr-4">
+                                    Solve Homework
+                                </button>
+                                <button onclick="showMCQGenerator()" class="btn-secondary">
+                                    Take a Test
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `);
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = () => {
+            showSplashScreen();
+        };
+
+        // Make functions global
+        window.showSplashScreen = showSplashScreen;
+        window.showProfileSetup = showProfileSetup;
+        window.showDashboard = showDashboard;
+        window.showHomeworkSolver = showHomeworkSolver;
+        window.solveHomework = solveHomework;
+        window.showMCQGenerator = showMCQGenerator;
+        window.generateMCQTest = generateMCQTest;
+        window.showMCQTest = showMCQTest;
+        window.selectOption = selectOption;
+        window.nextQuestion = nextQuestion;
+        window.previousQuestion = previousQuestion;
+        window.submitMCQTest = submitMCQTest;
+        window.showMCQResults = showMCQResults;
+        window.showProgress = showProgress;
+    </script>
+</body>
+</html>
